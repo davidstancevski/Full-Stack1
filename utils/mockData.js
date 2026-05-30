@@ -1,23 +1,17 @@
 const config = require('../config');
 
-/**
- * In-memory mock data store for demo purposes
- * This replaces database operations for the demo project
- */
-
 let users = [];
 let nextUserId = 1;
+let ledgerEntries = [];
+let nextLedgerId = 1;
 
-/**
- * Initialize mock data with demo users
- */
 const initializeMockData = () => {
   users = [
     {
       id: '1',
       name: 'Demo Player 1',
       email: 'player1@demo.com',
-      password: 'hashed_password_demo', // In production, this would be hashed
+      password: 'hashed_password_demo',
       chipsAmount: config.INITIAL_CHIPS_AMOUNT,
       type: 0,
       created: new Date(),
@@ -32,50 +26,65 @@ const initializeMockData = () => {
       created: new Date(),
     },
   ];
+
   nextUserId = 3;
+
+  ledgerEntries = [
+    {
+      id: '1',
+      userId: '1',
+      type: 'DEPOSIT',
+      amount: 1000,
+      balanceAfter: 1000,
+      description: 'Initial demo balance',
+      created: new Date('2026-05-01T10:00:00Z'),
+    },
+    {
+      id: '2',
+      userId: '1',
+      type: 'BUY_IN',
+      amount: -200,
+      balanceAfter: 800,
+      description: 'Joined Texas Holdem table',
+      created: new Date('2026-05-02T12:30:00Z'),
+    },
+    {
+      id: '3',
+      userId: '1',
+      type: 'WIN',
+      amount: 450,
+      balanceAfter: 1250,
+      description: 'Won table hand',
+      created: new Date('2026-05-03T16:45:00Z'),
+    },
+  ];
+
+  nextLedgerId = 4;
 };
 
-// Initialize on module load
 initializeMockData();
 
-/**
- * Mock Data Store
- * Provides database-like operations for demo purposes
- */
 const mockDataStore = {
   users: {
-    /**
-     * Find user by ID
-     * @param {string} id - User ID
-     * @returns {Object|null} User object or null
-     */
     findById: (id) => {
       if (!id) return null;
       return users.find((user) => user.id === String(id)) || null;
     },
 
-    /**
-     * Find user by query (email or name)
-     * @param {Object} query - Query object with email or name
-     * @returns {Object|null} User object or null
-     */
     findOne: (query) => {
       if (!query) return null;
 
       if (query.email) {
         return users.find((user) => user.email.toLowerCase() === query.email.toLowerCase().trim()) || null;
       }
+
       if (query.name) {
         return users.find((user) => user.name.toLowerCase() === query.name.toLowerCase().trim()) || null;
       }
+
       return null;
     },
 
-    /**
-     * Create new user
-     * @param {Object} userData - User data object
-     * @returns {Object} Created user object
-     */
     create: (userData) => {
       if (!userData || !userData.email || !userData.name) {
         throw new Error('Invalid user data');
@@ -95,23 +104,15 @@ const mockDataStore = {
       return newUser;
     },
 
-    /**
-     * Update user by ID
-     * @param {string} id - User ID
-     * @param {Object} updateData - Data to update
-     * @returns {Object|null} Updated user object or null
-     */
     update: (id, updateData) => {
       if (!id || !updateData) return null;
 
       const userIndex = users.findIndex((user) => user.id === String(id));
       if (userIndex === -1) return null;
 
-      // Merge update data with existing user
       users[userIndex] = {
         ...users[userIndex],
         ...updateData,
-        // Preserve immutable fields
         id: users[userIndex].id,
         created: users[userIndex].created,
       };
@@ -119,30 +120,28 @@ const mockDataStore = {
       return users[userIndex];
     },
 
-    /**
-     * Get user without sensitive password field
-     * @param {Object} user - User object
-     * @returns {Object|null} User object without password
-     */
     getUserWithoutPassword: (user) => {
       if (!user) return null;
       const { password, ...userWithoutPassword } = user;
       return userWithoutPassword;
     },
 
-    /**
-     * Get all users (for admin purposes)
-     * @returns {Array} Array of users without passwords
-     */
     findAll: () => {
       return users.map((user) => mockDataStore.users.getUserWithoutPassword(user));
     },
 
-    /**
-     * Reset mock data to initial state
-     */
     reset: () => {
       initializeMockData();
+    },
+  },
+
+  ledger: {
+    findByUserId: (userId) => {
+      return ledgerEntries.filter((entry) => entry.userId === String(userId));
+    },
+
+    findAll: () => {
+      return ledgerEntries;
     },
   },
 };

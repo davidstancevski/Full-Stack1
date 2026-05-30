@@ -11,7 +11,7 @@ const config = {
   apiBaseUrl:
     import.meta.env.PROD
       ? import.meta.env.VITE_SERVER_URI
-      : '',
+      : 'http://localhost:7777',
 };
 
 export default config;
